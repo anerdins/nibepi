@@ -598,6 +598,19 @@ const announcment = (msg,cb) => {
     }
 }
 let getTimer = {};
+// The pump answers "no value" (e.g. -32768) for a sensor it cannot read on this bus.
+// Logged as an error once per register and hour, so a register that never shows up can be
+// told apart from one the pump does not answer at all.
+const sentinelLogged = {};
+const noteSentinel = (address,value) => {
+    const now = Date.now();
+    if(sentinelLogged[address]!==undefined && now-sentinelLogged[address]<60*60*1000) {
+        logx(`Register ${address}: no sensor value (${value})`,'debug',"Data");
+        return;
+    }
+    sentinelLogged[address] = now;
+    logx(`Register ${address}: pump reports no sensor value (${value}); value not published`,'error',"Data");
+}
 
 async function reqData (address) {
     async function getDataFseries(address) {
@@ -1076,7 +1089,7 @@ async function decodeS(data) {
     if (index!==-1) {
         data = ha.toSigned(register[index].size,data);
         if(ha.isSentinel(register[index].size,data)) {
-            logx(`Register ${address}: no sensor value (${data})`,'debug',"Data");
+            noteSentinel(address,data);
             return;
         }
         data = data / register[index].factor;
@@ -1201,7 +1214,7 @@ const decodeMessage = (buf) => {
             }
             data = ha.toSigned(register[index].size,data);
             if(ha.isSentinel(register[index].size,data)) {
-                logx(`Register ${address}: no sensor value (${data})`,'debug',"Data");
+                noteSentinel(address,data);
                 address = undefined;
                 continue;
             }
