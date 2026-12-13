@@ -5,6 +5,10 @@ Details: [docs/FORK.md](docs/FORK.md).
 
 ## [Unreleased]
 
+### Security
+- MQTT library updated from 4.3 to 5.17 (`npm audit`: vulnerable `glob` via `help-me`).
+  Needs Node.js 18 or newer.
+
 ### Changed
 - VVM500 model file updated by the owner: 22 registers added (among them the blocked
   frequency bands 48665–48669, 49389–49429), 6 removed (48659–48664), 5 changed (40043 title,

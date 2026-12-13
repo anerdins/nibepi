@@ -5,7 +5,7 @@
   "bundleDependencies": false,
   "dependencies": {
     "modbus-serial": "8.0.0",
-    "mqtt": "~4.3.4",
+    "mqtt": "^5.17.0",
     "serialport": "9.2.8"
   },
   "deprecated": false,
