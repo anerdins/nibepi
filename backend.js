@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-const version = "1.1.0";
+const version = "1.2";
 /*var exec = require('child_process').exec;
 exec(`sudo chrt -a -f -p 99 ${process.pid}`, function(error, stdout, stderr) {
     if(error) {
@@ -74,7 +74,17 @@ process.on('message', (m) => {
         }
         ;
     } else if(m.type=="setData") {
-        sendQueue.push(m.data);
+        // First in, first out. A priority message (alarm reset) goes to the front.
+        // An identical message that is already waiting is not queued twice.
+        if(m.data!==undefined) {
+            const same = sendQueue.findIndex(q => q.length===m.data.length && q.every((b,k) => b===m.data[k]));
+            if(m.priority===true) {
+                if(same!==-1) sendQueue.splice(same,1);
+                sendQueue.unshift(m.data);
+            } else if(same===-1) {
+                sendQueue.push(m.data);
+            }
+        }
     } else if(m.type=="rmuSet") {
         rmuQueue.push(m.data);
     } else if(m.type=="regRegister") {
@@ -132,7 +142,8 @@ function analyzeData(data) {
         if(msgOut.length>=3) {
                 if(startReset===true) {
                     startReset = false;
-                    sendQueue.push([192,107,6,115,176,1,0,0,0,111]);
+                    // Alarm reset at start, unless it is still waiting in the queue.
+                    if(sendQueue.findIndex(q => q[3]===115 && q[4]===176)===-1) sendQueue.unshift([192,107,6,115,176,1,0,0,0,111]);
                 }
                 // Only decode objects we know
                 if(msgOut[2]!==0x19 && msgOut[2]!==0x1A && msgOut[2]!==0x1B && msgOut[2]!==0x1C&& msgOut[2]!==0x20) {
@@ -337,7 +348,7 @@ const makeResponse = (data) => {
     // Write to heatpump
     } else if(data[3]==107 && data[4]==0x00) {
         if(sendQueue.length!==0) {
-            var lastMsg = sendQueue.pop();
+            var lastMsg = sendQueue.shift();
             if(lastMsg!==undefined) {
                 let address = (lastMsg[4] * 256 + lastMsg[3]);
                 if(process.connected===true) {

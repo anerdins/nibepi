@@ -1,4 +1,6 @@
 # nibepi
+> **Fork notes (branch 1.2.2):** see [docs/FORK.md](docs/FORK.md) and [CHANGELOG.md](CHANGELOG.md).
+
 <i>README in other languages: [English](https://github.com/anerdins/nibepi/blob/master/README.en.md)</i><br><br>
 
 ![alt text](https://github.com/bebben88/NibePi/blob/master/pics/nibepi-pic.jpg)

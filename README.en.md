@@ -1,4 +1,6 @@
 # nibepi
+
+> **Fork notes (branch 1.2.2):** reliable alarm-251 reset, fixed Home Assistant MQTT discovery and more. See [docs/FORK.md](docs/FORK.md) and [CHANGELOG.md](CHANGELOG.md).
 Follow this project on Facebook! https://www.facebook.com/groups/nibepi/<br>
 <b>Finally a imagefile running Raspberry Pi Bullseye</b><br>
 http://anerdins.se/NibePi/nibepi_1.1.1.rar<br><br>

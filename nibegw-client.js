@@ -33,7 +33,17 @@ process.on('message', (m) => {
         }
         ;
     } else if(m.type=="setData") {
-        sendQueue.push(m.data);
+        // First in, first out. A priority message (alarm reset) goes to the front.
+        // An identical message that is already waiting is not queued twice.
+        if(m.data!==undefined) {
+            const same = sendQueue.findIndex(q => q.length===m.data.length && q.every((b,k) => b===m.data[k]));
+            if(m.priority===true) {
+                if(same!==-1) sendQueue.splice(same,1);
+                sendQueue.unshift(m.data);
+            } else if(same===-1) {
+                sendQueue.push(m.data);
+            }
+        }
     } else if(m.type=="regRegister") {
         regQueue = m.data;
     } else if(m.type=="red") {
@@ -142,7 +152,7 @@ const makeResponse = (data) => {
     // Write to heatpump
     } else if(data[3]==107 && data[4]==0x00) {
         if(sendQueue.length!==0) {
-            var lastMsg = sendQueue.pop();
+            var lastMsg = sendQueue.shift();
             if(lastMsg!==undefined) {
                 let address = (lastMsg[4] * 256 + lastMsg[3]);
                 if(process.connected===true) {

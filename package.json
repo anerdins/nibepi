@@ -4,9 +4,9 @@
   },
   "bundleDependencies": false,
   "dependencies": {
-    "mqtt": "^3.0.0",
-    "serialport": "^7.1.5",
-    "modbus-serial":"8.0.0"
+    "modbus-serial": "8.0.0",
+    "mqtt": "^5.17.0",
+    "serialport": "9.2.8"
   },
   "deprecated": false,
   "description": "RS485 connection to a Nibe Heatpump with full communication supports",
@@ -19,7 +19,7 @@
   "name": "nibepi",
   "scripts": {
     "start": "node index.js",
-    "test": "node example.js"
+    "test": "node --test test/*.test.js"
   },
-  "version": "1.1.1"
+  "version": "1.2.2"
 }
